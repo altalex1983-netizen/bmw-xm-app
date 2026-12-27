@@ -1,5 +1,6 @@
 package ru.altalex.bmwxm
 
+import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -277,6 +278,7 @@ fun RecordsScreen(modifier: Modifier, kind: String) {
 @Composable
 fun ReminderScreen(modifier: Modifier) {
     val context = LocalContext.current
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     var reminders by remember { mutableStateOf(loadReminders(context)) }
     var title by remember { mutableStateOf("") }
     var date by remember { mutableStateOf(LocalDate.now().plusDays(7).toString()) }
@@ -289,7 +291,7 @@ fun ReminderScreen(modifier: Modifier) {
             if (title.isNotBlank()) try {
                 LocalDate.parse(date)
                 val reminder = Reminder((System.currentTimeMillis() % Int.MAX_VALUE).toInt(), title.trim(), date)
-                reminders = (reminders + reminder).sortedBy { it.date }; saveReminders(context, reminders); scheduleReminder(context, reminder); title = ""
+                reminders = (reminders + reminder).sortedBy { it.date }; saveReminders(context, reminders); if (Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS); scheduleReminder(context, reminder); title = ""
             } catch (_: Exception) { }
         }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Orange, contentColor = Color.Black)) { Icon(Icons.Default.NotificationsActive, null); Text("Создать напоминание") }
         reminders.forEach { reminder ->
